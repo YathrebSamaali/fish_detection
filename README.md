@@ -1,4 +1,4 @@
-# Fish Species Detection — Hybrid YOLOv5 + Mask R-CNN
+# Fish Species Detection
 
 **Fish Species Detection** is a full-stack computer-vision web application and research pipeline for automated **fish species detection, classification, and instance segmentation** in aquaculture and underwater environments.
 
