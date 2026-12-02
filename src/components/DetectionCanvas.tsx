@@ -154,9 +154,12 @@ export const DetectionCanvas: React.FC<DetectionCanvasProps> = ({
       highlighted: boolean
     ) => {
       if (!showLabels) return;
-      ctx.font = '600 11.5px "IBM Plex Mono", monospace';
-      const padX = 7;
-      const boxH = 21;
+      const isCompact = width < 480;
+      ctx.font = isCompact
+        ? '600 10px "IBM Plex Mono", monospace'
+        : '600 11.5px "IBM Plex Mono", monospace';
+      const padX = isCompact ? 5 : 7;
+      const boxH = isCompact ? 18 : 21;
       const textWidth = ctx.measureText(text).width;
       const boxW = textWidth + padX * 2;
       const drawX = Math.max(4, Math.min(width - boxW - 4, x));
@@ -320,7 +323,10 @@ export const DetectionCanvas: React.FC<DetectionCanvasProps> = ({
           ctx.stroke();
         }
 
-        const iouText = det.source === 'hybrid' ? ` · IoU ${det.iou.toFixed(2)}` : '';
+        const iouText =
+          width >= 480 && det.source === 'hybrid'
+            ? ` · IoU ${det.iou.toFixed(2)}`
+            : '';
         drawLabel(
           `${det.species} ${(det.fusedConfidence * 100).toFixed(0)}%${iouText}`,
           x1,
@@ -404,7 +410,7 @@ export const DetectionCanvas: React.FC<DetectionCanvasProps> = ({
       )}
 
       {cursorCoords && (
-        <div className="pointer-events-none absolute right-3 bottom-3 rounded border border-slate-700/80 bg-[#06090F]/90 px-2 py-0.5 font-mono text-[11px] text-slate-200 tabular-nums">
+        <div className="pointer-events-none hidden sm:block absolute right-3 bottom-3 rounded border border-slate-700/80 bg-[#06090F]/90 px-2 py-0.5 font-mono text-[11px] text-slate-200 tabular-nums">
           x {cursorCoords.x.toFixed(3)} · y {cursorCoords.y.toFixed(3)}
         </div>
       )}

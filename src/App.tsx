@@ -179,16 +179,16 @@ export function App() {
         className="hidden"
       />
 
-      {/* Top Navigation Bar — 3-Zone Contract */}
-      <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-[#070B13]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-8 px-6 py-3">
+      {/* Top Navigation Bar — Responsive Desktop & Mobile */}
+      <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-[#070B13]/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6 sm:py-3">
           <a
             href="#workbench"
             onClick={(e) => {
               e.preventDefault();
               setActiveTab('workbench');
             }}
-            className="inline-flex items-center gap-2.5 text-sm font-bold tracking-tight text-slate-100 whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 text-sm font-bold tracking-tight text-slate-100 whitespace-nowrap shrink-0"
           >
             <span className="flex h-6 w-6 items-center justify-center rounded-md border border-cyan-500/35 bg-cyan-500/10 text-cyan-400">
               <ScanLine className="h-3.5 w-3.5" aria-hidden="true" />
@@ -196,7 +196,7 @@ export function App() {
             <span>Fish Species Detection</span>
           </a>
 
-          <nav className="flex items-center gap-8 text-xs font-medium">
+          <nav className="hidden md:flex items-center gap-8 text-xs font-medium">
             {(
               [
                 { id: 'workbench', label: 'Inference Studio' },
@@ -229,33 +229,66 @@ export function App() {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-2 rounded-md bg-cyan-400 px-3.5 py-1.5 text-xs font-semibold text-slate-950 shadow-[0_0_20px_-4px_rgba(34,211,238,0.55)] hover:bg-cyan-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-md bg-cyan-400 px-3 py-1.5 sm:px-3.5 text-xs font-semibold text-slate-950 shadow-[0_0_20px_-4px_rgba(34,211,238,0.55)] hover:bg-cyan-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-              Upload Image
+              <span>Upload Image</span>
             </button>
           </div>
         </div>
+
+        {/* Mobile Bottom Tab Strip inside Sticky Header */}
+        <nav
+          aria-label="Mobile sections"
+          className="grid grid-cols-3 border-t border-white/[0.06] bg-[#05080F]/95 px-2 md:hidden"
+        >
+          {(
+            [
+              { id: 'workbench', label: 'Inference Studio' },
+              { id: 'matrix', label: 'IoU Matrix' },
+              { id: 'benchmarks', label: 'Benchmarks' },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`relative py-2.5 text-center text-[11px] font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                activeTab === tab.id
+                  ? 'text-cyan-300 font-semibold'
+                  : 'text-slate-400 hover:text-slate-100'
+              }`}
+            >
+              {tab.label}
+              {activeTab === tab.id && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-3 bottom-0 h-0.5 bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]"
+                />
+              )}
+            </button>
+          ))}
+        </nav>
       </header>
 
-      <main className="relative z-10 mx-auto w-full max-w-[1440px] flex-1 px-6 py-5">
+      <main className="relative z-10 mx-auto w-full max-w-[1440px] flex-1 px-3 py-3.5 sm:px-6 sm:py-5">
         {/* TAB 1: Minimal Precision Workbench — Uploaded Image + Hybrid / YOLO / Mask Table */}
         {activeTab === 'workbench' && (
           <section id="workbench">
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.38fr)_minmax(0,1fr)] lg:items-start">
+            <div className="grid grid-cols-1 gap-3.5 sm:gap-5 lg:grid-cols-[minmax(0,1.38fr)_minmax(0,1fr)] lg:items-start">
               {/* Uploaded Image Viewport */}
               <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#0B111C] shadow-[0_24px_48px_-16px_rgba(0,0,0,0.7),inset_0_1px_0_0_rgba(255,255,255,0.06)]">
                 {uploadedScene ? (
                   <>
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] bg-[#080D16] px-4 py-2.5 text-xs">
-                      <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex items-center justify-between gap-2 border-b border-white/[0.07] bg-[#080D16] px-3 sm:px-4 py-2 text-xs">
+                      <div className="flex items-center gap-2 min-w-0 flex-1">
                         <span className="font-semibold text-slate-100 truncate">
                           {uploadedScene.title}
                         </span>
-                        <span className="text-slate-600" aria-hidden="true">
+                        <span className="hidden xs:inline text-slate-600" aria-hidden="true">
                           /
                         </span>
-                        <span className="font-mono text-[11px] text-slate-400 tabular-nums shrink-0">
+                        <span className="hidden sm:inline font-mono text-[11px] text-slate-400 tabular-nums shrink-0">
                           {uploadedScene.resolution}
                         </span>
                       </div>
@@ -318,7 +351,7 @@ export function App() {
                     </div>
                   </>
                 ) : (
-                  <div className="p-3">
+                  <div className="p-2.5 sm:p-3">
                     <div
                       onDragOver={(e) => {
                         e.preventDefault();
@@ -327,7 +360,7 @@ export function App() {
                       onDragLeave={() => setIsDragOver(false)}
                       onDrop={handleDrop}
                       onClick={() => fileInputRef.current?.click()}
-                      className={`relative optical-grid-bg flex min-h-[460px] flex-col items-center justify-center rounded-lg border border-dashed p-8 text-center transition-all cursor-pointer ${
+                      className={`relative optical-grid-bg flex min-h-[240px] sm:min-h-[360px] lg:min-h-[460px] flex-col items-center justify-center rounded-lg border border-dashed p-5 sm:p-8 text-center transition-all cursor-pointer ${
                         isDragOver
                           ? 'border-cyan-400 bg-cyan-950/20 shadow-[inset_0_0_40px_rgba(6,182,212,0.12)]'
                           : 'border-slate-700/80 bg-[#070B13] hover:border-cyan-500/50 hover:bg-[#090F1A]'
@@ -370,7 +403,7 @@ export function App() {
 
               {/* Hybrid / YOLOv5 / Mask R-CNN Results Table */}
               <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#0B111C] shadow-[0_24px_48px_-16px_rgba(0,0,0,0.7),inset_0_1px_0_0_rgba(255,255,255,0.06)]">
-                <div className="border-b border-white/[0.07] bg-[#080D16] p-2.5">
+                <div className="border-b border-white/[0.07] bg-[#080D16] p-2 sm:p-2.5">
                   <div className="grid grid-cols-3 gap-1 rounded-lg border border-white/[0.06] bg-[#05080F] p-1">
                     {(
                       [
@@ -388,7 +421,7 @@ export function App() {
                             setViewMode(item.id);
                             setSelectedId(null);
                           }}
-                          className={`flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                          className={`flex items-center justify-center gap-1 sm:gap-1.5 rounded-md px-1.5 py-2 sm:px-2.5 sm:py-1.5 text-[11px] sm:text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                             active
                               ? 'border border-cyan-500/30 bg-[#121D30] text-cyan-300 shadow-[0_2px_10px_rgba(6,182,212,0.12),inset_0_1px_0_rgba(255,255,255,0.06)]'
                               : 'border border-transparent text-slate-400 hover:text-slate-200'
@@ -397,7 +430,7 @@ export function App() {
                           <span>{item.label}</span>
                           {uploadedScene && !isDetecting && (
                             <span
-                              className={`font-mono text-[11px] tabular-nums ${
+                              className={`font-mono text-[10px] sm:text-[11px] tabular-nums ${
                                 active ? 'text-cyan-400/90' : 'text-slate-500'
                               }`}
                             >
@@ -410,7 +443,141 @@ export function App() {
                   </div>
                 </div>
 
-                <div className="overflow-x-auto">
+                {/* Mobile Compact List View (< sm) */}
+                <div className="sm:hidden divide-y divide-white/[0.05]">
+                  {!uploadedScene ? (
+                    <div className="px-4 py-10 text-center">
+                      <p className="text-xs font-medium text-slate-300">
+                        Awaiting image input
+                      </p>
+                      <p className="mt-1 text-[11px] text-slate-500">
+                        Upload an image to populate Hybrid, YOLOv5, and Mask R-CNN detections.
+                      </p>
+                    </div>
+                  ) : isDetecting ? (
+                    <div className="px-4 py-10 text-center text-xs text-cyan-300">
+                      <span className="inline-flex items-center gap-2">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                        Analyzing uploaded image...
+                      </span>
+                    </div>
+                  ) : viewMode === 'hybrid' ? (
+                    fusionResult.fused.length === 0 ? (
+                      <div className="px-4 py-10 text-center text-xs text-slate-400">
+                        No detections found for this image.
+                      </div>
+                    ) : (
+                      fusionResult.fused.map((det) => {
+                        const isSelected = selectedId === det.id;
+                        const color = getSpeciesColor(det.species);
+                        return (
+                          <button
+                            key={det.id}
+                            type="button"
+                            onClick={() => setSelectedId(isSelected ? null : det.id)}
+                            className={`w-full px-4 py-3 text-left transition-colors cursor-pointer ${
+                              isSelected ? 'bg-cyan-500/[0.11]' : 'hover:bg-white/[0.025]'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="inline-flex items-center gap-2 text-xs font-medium text-slate-100">
+                                <span
+                                  className="inline-block h-2 w-2 rounded-xs shrink-0"
+                                  style={{ backgroundColor: color }}
+                                />
+                                <span>{det.species}</span>
+                                <span className="text-[11px] font-normal text-slate-400">
+                                  · {det.source === 'hybrid' ? 'Hybrid' : det.source === 'yolo-only' ? 'YOLO' : 'Mask'}
+                                </span>
+                              </span>
+                              <ConfidenceMeter value={det.fusedConfidence} />
+                            </div>
+                            <div className="mt-1.5 flex items-center justify-between font-mono text-[11px] text-slate-400 tabular-nums">
+                              <span>
+                                YOLO {det.yoloConfidence !== null ? `${(det.yoloConfidence * 100).toFixed(0)}%` : '—'} · Mask {det.maskConfidence !== null ? `${(det.maskConfidence * 100).toFixed(0)}%` : '—'}
+                              </span>
+                              <span className="text-slate-300">
+                                IoU {det.source === 'hybrid' ? det.iou.toFixed(3) : '—'}
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      })
+                    )
+                  ) : viewMode === 'yolo' ? (
+                    fusionResult.activeYolo.length === 0 ? (
+                      <div className="px-4 py-10 text-center text-xs text-slate-400">
+                        No YOLOv5 detections found.
+                      </div>
+                    ) : (
+                      fusionResult.activeYolo.map((det) => {
+                        const isSelected = selectedId === det.id;
+                        const color = getSpeciesColor(det.species);
+                        return (
+                          <button
+                            key={det.id}
+                            type="button"
+                            onClick={() => setSelectedId(isSelected ? null : det.id)}
+                            className={`w-full px-4 py-3 text-left transition-colors cursor-pointer ${
+                              isSelected ? 'bg-cyan-500/[0.11]' : 'hover:bg-white/[0.025]'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="inline-flex items-center gap-2 text-xs font-medium text-slate-100">
+                                <span
+                                  className="inline-block h-2 w-2 rounded-xs shrink-0"
+                                  style={{ backgroundColor: color }}
+                                />
+                                <span>{det.species}</span>
+                              </span>
+                              <ConfidenceMeter value={det.confidence} />
+                            </div>
+                            <p className="mt-1.5 font-mono text-[11px] text-slate-400 tabular-nums">
+                              BBox [{det.bbox.map((v) => v.toFixed(2)).join(', ')}]
+                            </p>
+                          </button>
+                        );
+                      })
+                    )
+                  ) : fusionResult.activeMask.length === 0 ? (
+                    <div className="px-4 py-10 text-center text-xs text-slate-400">
+                      No Mask R-CNN detections found.
+                    </div>
+                  ) : (
+                    fusionResult.activeMask.map((det) => {
+                      const isSelected = selectedId === det.id;
+                      const color = getSpeciesColor(det.species);
+                      return (
+                        <button
+                          key={det.id}
+                          type="button"
+                          onClick={() => setSelectedId(isSelected ? null : det.id)}
+                          className={`w-full px-4 py-3 text-left transition-colors cursor-pointer ${
+                            isSelected ? 'bg-cyan-500/[0.11]' : 'hover:bg-white/[0.025]'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-2 text-xs font-medium text-slate-100">
+                              <span
+                                className="inline-block h-2 w-2 rounded-xs shrink-0"
+                                style={{ backgroundColor: color }}
+                              />
+                              <span>{det.species}</span>
+                            </span>
+                            <ConfidenceMeter value={det.confidence} />
+                          </div>
+                          <div className="mt-1.5 flex items-center justify-between font-mono text-[11px] text-slate-400 tabular-nums">
+                            <span>{det.polygon.length} pts</span>
+                            <span>[{det.bbox.map((v) => v.toFixed(2)).join(', ')}]</span>
+                          </div>
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+
+                {/* Desktop Data Table (>= sm) */}
+                <div className="hidden sm:block overflow-x-auto">
                   {viewMode === 'hybrid' && (
                     <table className="w-full text-left text-xs">
                       <thead className="border-b border-white/[0.07] bg-[#090F1A] text-[11px] uppercase tracking-[0.06em] text-slate-400">
@@ -686,26 +853,26 @@ export function App() {
               </div>
             ) : (
               <>
-                <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-white/[0.07] pb-3">
-                  <div>
-                    <h1 className="text-lg font-bold tracking-tight text-slate-100">
-                      Pairwise IoU Fusion Matrix · {uploadedScene.title}
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-white/[0.07] pb-3">
+                  <div className="min-w-0 flex-1">
+                    <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-100 break-words">
+                      Pairwise IoU Fusion Matrix
                     </h1>
-                    <p className="text-xs text-slate-400">
-                      Matching threshold ≥ {DEFAULT_FUSION_OPTIONS.iouThreshold.toFixed(2)} · {fusionResult.stats.hybridMatched} paired consensus instances
+                    <p className="mt-0.5 text-xs text-slate-400 truncate">
+                      {uploadedScene.title} · IoU ≥ {DEFAULT_FUSION_OPTIONS.iouThreshold.toFixed(2)} · {fusionResult.stats.hybridMatched} matched
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setActiveTab('workbench')}
-                    className="text-xs font-medium text-cyan-400 hover:text-cyan-300 cursor-pointer"
+                    className="text-xs font-medium text-cyan-400 hover:text-cyan-300 whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     Back to Inference Studio
                   </button>
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
-                  <div className="rounded-xl border border-white/[0.08] bg-[#0B111C] p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
+                  <div className="rounded-xl border border-white/[0.08] bg-[#0B111C] p-3.5 sm:p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
                     <h2 className="text-sm font-semibold text-slate-100">
                       YOLOv5 × Mask R-CNN IoU Heatmap
                     </h2>
@@ -776,39 +943,64 @@ export function App() {
                     )}
                   </div>
 
-                  <div className="overflow-x-auto rounded-xl border border-white/[0.08] bg-[#0B111C] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
-                    <table className="w-full text-left text-xs">
-                      <thead className="border-b border-white/[0.07] bg-[#080D16] text-[11px] uppercase tracking-[0.06em] text-slate-400">
-                        <tr>
-                          <th className="px-4 py-3 font-semibold">Species</th>
-                          <th className="px-4 py-3 font-semibold">Box [xmin, ymin, xmax, ymax]</th>
-                          <th className="px-4 py-3 font-semibold text-right">Aspect</th>
-                          <th className="px-4 py-3 font-semibold text-right">Area</th>
-                          <th className="px-4 py-3 font-semibold text-right">IoU</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-white/[0.05]">
-                        {fusionResult.fused.map((det) => (
-                          <tr key={det.id} className="hover:bg-white/[0.025]">
-                            <td className="px-4 py-2.5 font-medium text-slate-100">
+                  <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#0B111C] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
+                    {/* Mobile IoU Coordinates Cards */}
+                    <div className="sm:hidden divide-y divide-white/[0.05]">
+                      {fusionResult.fused.map((det) => (
+                        <div key={det.id} className="px-4 py-3 space-y-1.5">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-medium text-slate-100">
                               {det.species}
-                            </td>
-                            <td className="px-4 py-2.5 font-mono text-[11px] text-slate-300 tabular-nums">
-                              [{det.bbox.map((v) => v.toFixed(3)).join(', ')}]
-                            </td>
-                            <td className="px-4 py-2.5 text-right font-mono text-slate-300 tabular-nums">
-                              {det.aspectRatio.toFixed(2)}
-                            </td>
-                            <td className="px-4 py-2.5 text-right font-mono text-slate-300 tabular-nums">
-                              {(det.areaRatio * 100).toFixed(1)}%
-                            </td>
-                            <td className="px-4 py-2.5 text-right font-mono text-cyan-400 tabular-nums">
-                              {det.source === 'hybrid' ? det.iou.toFixed(3) : '—'}
-                            </td>
+                            </span>
+                            <span className="font-mono font-semibold text-cyan-400 tabular-nums">
+                              IoU {det.source === 'hybrid' ? det.iou.toFixed(3) : '—'}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between font-mono text-[11px] text-slate-400 tabular-nums">
+                            <span>Aspect {det.aspectRatio.toFixed(2)} · Area {(det.areaRatio * 100).toFixed(1)}%</span>
+                          </div>
+                          <p className="font-mono text-[11px] text-slate-300 tabular-nums">
+                            [{det.bbox.map((v) => v.toFixed(3)).join(', ')}]
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Desktop IoU Coordinates Table */}
+                    <div className="hidden sm:block overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead className="border-b border-white/[0.07] bg-[#080D16] text-[11px] uppercase tracking-[0.06em] text-slate-400">
+                          <tr>
+                            <th className="px-4 py-3 font-semibold">Species</th>
+                            <th className="px-4 py-3 font-semibold">Box [xmin, ymin, xmax, ymax]</th>
+                            <th className="px-4 py-3 font-semibold text-right">Aspect</th>
+                            <th className="px-4 py-3 font-semibold text-right">Area</th>
+                            <th className="px-4 py-3 font-semibold text-right">IoU</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody className="divide-y divide-white/[0.05]">
+                          {fusionResult.fused.map((det) => (
+                            <tr key={det.id} className="hover:bg-white/[0.025]">
+                              <td className="px-4 py-2.5 font-medium text-slate-100">
+                                {det.species}
+                              </td>
+                              <td className="px-4 py-2.5 font-mono text-[11px] text-slate-300 tabular-nums whitespace-nowrap">
+                                [{det.bbox.map((v) => v.toFixed(3)).join(', ')}]
+                              </td>
+                              <td className="px-4 py-2.5 text-right font-mono text-slate-300 tabular-nums">
+                                {det.aspectRatio.toFixed(2)}
+                              </td>
+                              <td className="px-4 py-2.5 text-right font-mono text-slate-300 tabular-nums">
+                                {(det.areaRatio * 100).toFixed(1)}%
+                              </td>
+                              <td className="px-4 py-2.5 text-right font-mono text-cyan-400 tabular-nums">
+                                {det.source === 'hybrid' ? det.iou.toFixed(3) : '—'}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 </div>
               </>
@@ -843,7 +1035,7 @@ export function App() {
                 <p className="mt-0.5 text-xs text-slate-400">
                   {MODEL_BENCHMARKS.yolov5.architecture}
                 </p>
-                <div className="mt-3 grid grid-cols-4 gap-2 border-t border-white/[0.07] pt-3 font-mono tabular-nums">
+                <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-2 border-t border-white/[0.07] pt-3 font-mono tabular-nums">
                   <div>
                     <p className="text-[11px] text-slate-400">Precision</p>
                     <p className="text-base font-semibold text-slate-100">
@@ -883,7 +1075,7 @@ export function App() {
                 <p className="mt-0.5 text-xs text-slate-400">
                   {MODEL_BENCHMARKS.maskRcnn.architecture}
                 </p>
-                <div className="mt-3 grid grid-cols-4 gap-2 border-t border-white/[0.07] pt-3 font-mono tabular-nums">
+                <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-2 border-t border-white/[0.07] pt-3 font-mono tabular-nums">
                   <div>
                     <p className="text-[11px] text-slate-400">Box AP</p>
                     <p className="text-base font-semibold text-slate-100">
@@ -1014,7 +1206,7 @@ export function App() {
       </main>
 
       <footer className="relative z-10 border-t border-white/[0.06] bg-[#070B13]">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-6 py-2.5 text-[11px] text-slate-500">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:gap-4 sm:px-6 text-[11px] text-slate-500">
           <p>Fish Species Detection · Hybrid YOLOv5 + Mask R-CNN</p>
           <p className="font-mono tabular-nums">
             Fish_Species-1 · {DATASET_SUMMARY.trainImages.toLocaleString()} Train / {DATASET_SUMMARY.validImages} Val · {DATASET_SUMMARY.activeClasses} Classes
