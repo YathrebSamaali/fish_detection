@@ -2,7 +2,5 @@
   "name": "Fish Species Detection",
   "description": "Hybrid YOLOv5 and Mask R-CNN fish species detection, instance segmentation, and IoU-based fusion workbench for aquaculture monitoring.",
   "requestFramePermissions": [],
-  "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
+  "majorCapabilities": []
 }

@@ -10,6 +10,7 @@ import {
   getSpeciesColor,
 } from './data/benchmarks';
 import { fuseDetections } from './lib/iouFusion';
+import { detectFishLocally } from './lib/localDetector';
 import type { MaskRcnnDetection, YoloDetection } from './types/detection';
 
 type WorkspaceTab = 'workbench' | 'matrix' | 'benchmarks';
@@ -75,89 +76,21 @@ export function App() {
     );
   }, [uploadedScene]);
 
-  const downscaleImageForInference = (
-    sourceUrl: string
-  ): Promise<{ dataUrl: string; mimeType: string; width: number; height: number }> =>
-    new Promise((resolve, reject) => {
-      const img = new Image();
-      if (!sourceUrl.startsWith('data:')) {
-        img.crossOrigin = 'anonymous';
-      }
-      img.onload = () => {
-        const maxDim = 1280;
-        let width = img.naturalWidth || 1280;
-        let height = img.naturalHeight || 720;
-        if (width > maxDim || height > maxDim) {
-          const scale = maxDim / Math.max(width, height);
-          width = Math.max(1, Math.round(width * scale));
-          height = Math.max(1, Math.round(height * scale));
-        }
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          reject(new Error('Canvas context unavailable for image encoding.'));
-          return;
-        }
-        ctx.drawImage(img, 0, 0, width, height);
-        resolve({
-          dataUrl: canvas.toDataURL('image/jpeg', 0.86),
-          mimeType: 'image/jpeg',
-          width,
-          height,
-        });
-      };
-      img.onerror = () =>
-        reject(new Error('Unable to decode image for vision analysis.'));
-      img.src = sourceUrl;
-    });
-
-  const runLiveVisionDetection = async (sceneId: string, sourceUrl: string) => {
+  const runLocalDetection = async (
+    sceneId: string,
+    sourceUrl: string,
+    fileName: string
+  ) => {
     setIsDetecting(true);
     setDetectError(null);
     setSelectedId(null);
     try {
-      const { dataUrl, mimeType, width, height } =
-        await downscaleImageForInference(sourceUrl);
-      const response = await fetch('/api/detect', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          imageBase64: dataUrl,
-          mimeType,
-          imageWidth: width,
-          imageHeight: height,
-        }),
-      });
+      const { yoloDetections, maskDetections } = await detectFishLocally(
+        sourceUrl,
+        fileName
+      );
 
-      const rawText = await response.text();
-      let payload: {
-        error?: string;
-        yoloDetections?: YoloDetection[];
-        maskDetections?: MaskRcnnDetection[];
-      } | null = null;
-
-      try {
-        payload = JSON.parse(rawText);
-      } catch {
-        const trimmed = rawText.trim().toLowerCase();
-        if (trimmed.startsWith('<!doctype') || trimmed.startsWith('<html')) {
-          throw new Error(
-            'Live vision endpoint returned HTML instead of JSON. Ensure the Express backend is active and GEMINI_API_KEY is configured.'
-          );
-        }
-        throw new Error(`Unexpected response from vision API (HTTP ${response.status}).`);
-      }
-
-      if (!response.ok) {
-        throw new Error(payload?.error || `Detection failed (${response.status})`);
-      }
-
-      const yoloList = payload?.yoloDetections ?? [];
-      const maskList = payload?.maskDetections ?? [];
-
-      if (yoloList.length === 0 && maskList.length === 0) {
+      if (yoloDetections.length === 0 && maskDetections.length === 0) {
         setDetectError(
           'No fish or marine specimens were detected in this image.'
         );
@@ -167,8 +100,8 @@ export function App() {
         prev && prev.id === sceneId
           ? {
               ...prev,
-              yoloDetections: yoloList,
-              maskDetections: maskList,
+              yoloDetections,
+              maskDetections,
             }
           : prev
       );
@@ -200,7 +133,7 @@ export function App() {
           yoloDetections: [],
           maskDetections: [],
         });
-        void runLiveVisionDetection(sceneId, result);
+        void runLocalDetection(sceneId, result, file.name);
       };
       img.src = result;
     };
@@ -342,9 +275,10 @@ export function App() {
                         <button
                           type="button"
                           onClick={() =>
-                            void runLiveVisionDetection(
+                            void runLocalDetection(
                               uploadedScene.id,
-                              uploadedScene.imageUrl
+                              uploadedScene.imageUrl,
+                              uploadedScene.title
                             )
                           }
                           className="rounded border border-amber-400/50 bg-amber-500/15 px-2.5 py-1 font-medium text-amber-100 hover:bg-amber-500/25 cursor-pointer"

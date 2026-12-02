@@ -98,13 +98,10 @@ Trained and evaluated on the **Roboflow `Fish_Species-1`** COCO/YOLO dataset (`3
 
 ### Prerequisites
 - **Node.js 22+**
-- A **`GEMINI_API_KEY`** environment variable configured for live vision inference (`/api/detect`)
 
 ### Setup & Development
 ```bash
 npm install
-cp .env.example .env
-# Add your GEMINI_API_KEY to .env
 npm run dev
 ```
 The application runs on `http://localhost:3000`.
